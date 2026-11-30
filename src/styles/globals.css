@@ -740,3 +740,20 @@ body, p, span, div, a, li, td, th, label, input, textarea, button, strong, em, s
   padding: 0.5rem;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 0 24px rgba(56, 189, 248, 0.25);
 }
+
+/* Home story: custom cursor (desktop, fine pointer only; see MachineCursor.tsx) */
+html.dp-cursor, html.dp-cursor * { cursor: none !important; }
+.dp-cursor-root { position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity 0.25s ease; }
+.dp-cursor-root.is-shown { opacity: 1; }
+.dp-cursor-ring, .dp-cursor-dot, .dp-cursor-label { position: absolute; left: 0; top: 0; will-change: transform; }
+.dp-cursor-ring { margin: -24px 0 0 -24px; overflow: visible; }
+.dp-cursor-circle { fill: none; stroke: var(--primary); stroke-width: 1; opacity: 0.55; transition: opacity 0.2s ease, fill 0.2s ease; }
+.dp-cursor-root.is-over .dp-cursor-circle { opacity: 0.9; fill: color-mix(in srgb, var(--primary) 10%, transparent); }
+.dp-cursor-arc { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.2s ease; }
+.dp-cursor-root.is-holding .dp-cursor-arc { stroke-dashoffset: 0; transition: stroke-dashoffset 0.95s linear 0.15s; }
+.dp-cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 9999px; background: var(--foreground); }
+.dark .dp-cursor-circle { stroke: #7cc4f5; }
+.dp-cursor-label { margin-top: -0.6em; font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--foreground); opacity: 0; transition: opacity 0.2s ease; white-space: nowrap; }
+
+/* Home story: the big outlined chapter number */
+.chapter-num { color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--foreground) 16%, transparent); }

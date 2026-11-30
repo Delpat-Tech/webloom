@@ -51,7 +51,7 @@ export default function MachineHUD() {
                       : 'translate-x-1 text-muted-foreground opacity-0 group-hover:translate-x-0 group-hover:opacity-100'
                   }`}
                 >
-                  <span className="mr-1.5 text-primary">0{i + 1}</span>
+                  <span className="mr-1.5 text-primary">0{i}</span>
                   {label}
                 </span>
                 <span

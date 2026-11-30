@@ -1,13 +1,15 @@
-// Tiny shared store so HTML (service cards, scroll HUD) and the 3D machine can talk
+// Tiny shared store so HTML (labels, HUD, cursor) and the 3D machine can talk
 // without React re-renders on every frame.
 type Listener = () => void;
 
 const hoverListeners = new Set<Listener>();
 const stageListeners = new Set<Listener>();
+const spotListeners = new Set<Listener>();
 let hover = -1;
 let stage = 0;
+let spot = 0;
 
-export const STAGE_LABELS = ['Core', 'Problem', 'Engines', 'Process', 'Launch'] as const;
+export { STAGE_LABELS } from './story';
 
 export const machine = {
   /** Highlighted engine: -1 for none, 0..2 for MVP / Internal OS / Automation. */
@@ -41,4 +43,24 @@ export const machine = {
       stageListeners.delete(fn);
     };
   },
+
+  /** Project planet in the spotlight. The canvas cycles it; a hovered label can lock it. */
+  spotLock: -1,
+  get spot() {
+    return spot;
+  },
+  setSpot(i: number) {
+    if (spot === i) return;
+    spot = i;
+    spotListeners.forEach((l) => l());
+  },
+  subscribeSpot(fn: Listener) {
+    spotListeners.add(fn);
+    return () => {
+      spotListeners.delete(fn);
+    };
+  },
+
+  /** Floating label elements by key ("e0", "m2", "p5"). The canvas moves them every frame. */
+  labels: new Map<string, HTMLElement>(),
 };

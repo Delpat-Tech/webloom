@@ -3,33 +3,16 @@
 import React from 'react';
 import type { NextPage } from 'next';
 import dynamic from 'next/dynamic';
-import { motion, useReducedMotion } from 'framer-motion';
 import { useState, useEffect, useCallback } from 'react';
-import {
-  ArrowRight,
-  Target,
-  Play,
-  Rocket,
-  Settings,
-  Zap,
-  Hammer,
-  Search,
-  Send,
-  LifeBuoy,
-  Puzzle,
-  UserX,
-  Timer,
-  MousePointerClick,
-} from 'lucide-react';
-import LiveCounter from '@/components/ui/LiveCounter';
-import { useLiveMetrics } from '@/hooks/useLiveMetrics';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import Loader from '@/components/ui/Loader';
 import Button from '@/components/ui/Button';
 import PageBackdrop from '@/components/ui/PageBackdrop';
-import SocialProofSection from '@/components/sections/SocialProof';
-import EnhancedTestimonialsCarousel from '@/components/sections/EnhancedTestimonialsCarousel';
 import { machine } from '@/components/three/machineStore';
-import MachineHUD from '@/components/three/MachineHUD';
+import MachineLabels from '@/components/three/MachineLabels';
+import MachineCursor from '@/components/three/MachineCursor';
+import { ENGINE_CHIPS, PROJECTS, STAGE_LABELS } from '@/components/three/story';
 import { testAnalytics } from '@/utils/testAnalytics';
 
 // One WebGL canvas for the whole page, loaded client-side only.
@@ -44,34 +27,41 @@ function hasWebGL() {
   }
 }
 
-const PAIN = [
-  { icon: Puzzle, title: 'No-code hit its ceiling', body: 'Zaps and sheets got you this far. Now they are the thing slowing you down.' },
-  { icon: UserX, title: 'Developers are out of reach', body: 'Hiring takes months and agencies disappear. You need builders who ship.' },
-  { icon: Timer, title: 'The clock is running', body: 'Every week without a working product is a week your competitors are not waiting.' },
-];
+/** The case study in the spotlight, as one line. */
+function SpotLine() {
+  const [spot, setSpot] = useState(machine.spot);
+  useEffect(() => machine.subscribeSpot(() => setSpot(machine.spot)), []);
+  const p = PROJECTS[spot] ?? PROJECTS[0];
+  return (
+    <Link href={p.href} data-cursor="Read" className="group pointer-events-auto inline-block text-center">
+      <span className="block text-xl md:text-2xl font-semibold text-foreground">{p.name}</span>
+      <span className="text-sm md:text-base text-muted-foreground">
+        {p.metric}
+        <ArrowRight className="ml-2 inline h-4 w-4 text-primary transition-transform group-hover:translate-x-1" />
+      </span>
+    </Link>
+  );
+}
 
-const ENGINES = [
-  { icon: Rocket, tag: 'MVP Engine', title: 'Idea to live product', body: 'A revenue-ready product in an average of 6 weeks, with a fixed scope and no surprises.', href: '/what-we-do/mvp-engine' },
-  { icon: Settings, tag: 'Internal OS', title: 'Systems that run the business', body: 'Custom CRMs, dashboards and tools that save 20+ hours of manual work every week.', href: '/what-we-do/internal-os' },
-  { icon: Zap, tag: 'Automation MVP', title: 'Workflows that never sleep', body: 'AI-powered automation that removes operational bottlenecks and runs 24/7.', href: '/what-we-do/automation-mvp' },
-];
-
-const STEPS = [
-  { icon: Search, title: 'Discover', body: 'A free call to map the problem, scope and timeline.' },
-  { icon: Hammer, title: 'Build', body: 'Async-first sprints with a working demo every week.' },
-  { icon: Send, title: 'Ship', body: 'Launch on a stack that grows with you, IP fully yours.' },
-  { icon: LifeBuoy, title: 'Support', body: 'Dedicated post-launch support so nothing breaks quietly.' },
-];
+/** Where you are in the story: a counter, bottom left. */
+function Progress() {
+  const [n, setN] = useState(machine.stage);
+  useEffect(() => machine.subscribeStage(() => setN(machine.stage)), []);
+  return (
+    <p className="absolute bottom-5 left-6 md:left-10 text-[10px] font-medium uppercase tracking-[0.3em] text-muted-foreground">
+      <span className="text-foreground">0{n + 1}</span>
+      <span className="mx-2 inline-block h-px w-6 bg-border align-middle" />
+      {STAGE_LABELS[n]}
+    </p>
+  );
+}
 
 const HomePage: NextPage = () => {
-  const metrics = useLiveMetrics();
   const [showLoader, setShowLoader] = useState(false);
   const [loaderGone, setLoaderGone] = useState(false);
-  const [hasMounted, setHasMounted] = useState(false);
   const [webgl, setWebgl] = useState(false);
 
   useEffect(() => {
-    setHasMounted(true);
     setWebgl(hasWebGL());
   }, []);
 
@@ -109,10 +99,6 @@ const HomePage: NextPage = () => {
     return () => clearTimeout(failSafeTimer);
   }, [loaderGone]);
 
-  const prefersReducedMotion = useReducedMotion();
-  // Keep first paint deterministic and visible; enable motion only after mount.
-  const shouldReduceMotion = !hasMounted || Boolean(prefersReducedMotion);
-
   useEffect(() => {
     if (process.env.NODE_ENV === 'development') {
       const t = setTimeout(() => testAnalytics(), 2000);
@@ -129,50 +115,26 @@ const HomePage: NextPage = () => {
     else document.documentElement.removeAttribute('data-loader-active');
   }, [showLoader]);
 
-  // Clear any service highlight when leaving the page
+  // Clear any highlight when leaving the page
   useEffect(() => () => machine.setHover(-1), []);
 
-  // phones have no hover: the engine card swiped to the middle of the row drives the machine
-  useEffect(() => {
-    if (!window.matchMedia('(max-width: 767px)').matches) return;
-    const row = document.querySelector<HTMLElement>('[data-engine-row]');
-    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-engine]'));
-    if (!row || !cards.length) return;
-    machine.setHover(0);
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) machine.setHover(Number((e.target as HTMLElement).dataset.engine));
-        }
-      },
-      { root: row, rootMargin: '0px -45% 0px -45%' }
-    );
-    cards.forEach((c) => io.observe(c));
-    return () => io.disconnect();
-  }, []);
-
-  const fadeUp = (delay = 0) =>
-    shouldReduceMotion
-      ? {}
-      : {
-          initial: { opacity: 0, y: 24 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.6, delay, ease: 'easeOut' as const },
-        };
-
-  const reveal = (delay = 0) =>
-    shouldReduceMotion
-      ? {}
-      : {
-          initial: { opacity: 0, y: 28 },
-          whileInView: { opacity: 1, y: 0 },
-          viewport: { once: true, margin: '-60px' },
-          transition: { duration: 0.6, delay },
-        };
-
-  const eyebrow = 'text-halo text-sm font-semibold uppercase tracking-widest text-primary mb-3';
-  const h2 = 'text-halo text-3xl md:text-5xl font-bold tracking-tight text-foreground';
   const grad = 'bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent';
+  const big = 'text-halo font-bold tracking-tight leading-[1.02] text-foreground';
+  const small = 'text-halo text-base md:text-lg text-muted-foreground leading-relaxed';
+
+  // With WebGL the story is one pinned screen and the canvas fades each line in and out.
+  // Without it, the same lines simply stack as a normal page.
+  const pinned = webgl;
+  const cap = (i: number) => ({
+    ref: (el: HTMLDivElement | null) => {
+      if (el) machine.labels.set(`c${i}`, el);
+      else machine.labels.delete(`c${i}`);
+    },
+    style: pinned ? { opacity: 0, visibility: 'hidden' as const } : undefined,
+    className: pinned ? 'pointer-events-none absolute inset-0 will-change-transform' : 'relative py-20 px-6 text-center',
+  });
+  // position classes apply only on the pinned stage
+  const at = (cls: string) => (pinned ? `absolute ${cls}` : 'mx-auto max-w-2xl');
 
   return (
     <div className="relative overflow-x-clip">
@@ -180,216 +142,103 @@ const HomePage: NextPage = () => {
       <div className={loaderGone ? 'animate-fade-in' : 'opacity-0 pointer-events-none select-none'}>
         <PageBackdrop />
         {webgl && loaderGone && <MachineCanvas />}
-        {webgl && loaderGone && <MachineHUD />}
+        {webgl && loaderGone && <MachineLabels />}
+        {webgl && loaderGone && <MachineCursor />}
 
-        {/* STAGE 0: HERO. The machine is a whole core. */}
-        <section
-          data-stage="0"
-          className="relative flex min-h-[100svh] items-start md:items-center px-6 md:px-12 lg:px-20 pt-0 md:pt-28 pb-16"
-        >
-          <div className="w-full max-w-7xl mx-auto">
-            {/* phones: an empty band where the 3D planet sits as the hero visual */}
-            {webgl && <div aria-hidden className="h-[34svh] md:hidden" />}
-            <div className="max-w-2xl">
-              <motion.div
-                {...fadeUp(0)}
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3.5 py-1.5 text-xs md:text-sm text-muted-foreground backdrop-blur"
-              >
-                <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
-                <LiveCounter value={metrics.projectsShipped} fallback="50+" suffix="+" /> projects shipped
-              </motion.div>
-
-              <motion.h1
-                {...fadeUp(0.1)}
-                className="text-halo mt-6 text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold tracking-tight leading-[1.05] text-foreground"
-              >
-                The operating system for <span className={grad}>startup execution</span>
-              </motion.h1>
-
-              <motion.p {...fadeUp(0.2)} className="text-halo mt-6 text-lg md:text-xl text-muted-foreground leading-relaxed">
-                We bridge the execution gap for ambitious founders and teams, turning ideas into custom tools
-                when no-code fails, devs are out of reach, or time is running out.
-              </motion.p>
-
-              <motion.div {...fadeUp(0.3)} className="mt-9 flex flex-col sm:flex-row gap-3 sm:gap-4">
-                <Button
-                  href="/contact"
-                  variant="gradient-monotone"
-                  className="px-7 py-4 text-base font-semibold rounded-2xl inline-flex items-center justify-center gap-2.5"
-                >
-                  <Target className="w-5 h-5" />
-                  Book a Discovery Call
-                  <ArrowRight className="w-5 h-5" />
-                </Button>
-                <Button
-                  href="/proof"
-                  variant="tertiary"
-                  className="px-7 py-4 text-base font-medium rounded-2xl border border-border text-foreground hover:bg-muted inline-flex items-center justify-center gap-2"
-                >
-                  <Play className="w-4 h-4" />
-                  Explore our work
-                </Button>
-              </motion.div>
-
-              <motion.dl {...fadeUp(0.4)} className="mt-12 grid grid-cols-3 gap-6 max-w-xl border-t border-border pt-6">
-                {[
-                  ['6 wks', 'Average time to MVP'],
-                  ['100+', 'Founders served'],
-                  ['24/7', 'Post-launch support'],
-                ].map(([value, label]) => (
-                  <div key={label}>
-                    <dt className="text-2xl md:text-3xl font-bold text-foreground">{value}</dt>
-                    <dd className="mt-1 text-xs md:text-sm text-muted-foreground">{label}</dd>
-                  </div>
-                ))}
-              </motion.dl>
-
-              {webgl && (
-                <motion.p
-                  {...fadeUp(0.6)}
-                  className="mt-8 inline-flex items-center gap-2 rounded-full border border-dashed border-border px-3.5 py-1.5 text-xs text-muted-foreground"
-                >
-                  <MousePointerClick className="w-3.5 h-3.5 text-primary" />
-                  <span className="md:hidden">Tap for a shockwave. Press and hold for a surprise.</span>
-                  <span className="hidden md:inline">Click for a shockwave. Press and hold for a surprise.</span>
-                </motion.p>
-              )}
+        {/* One tall track to scroll through; the screen itself stays put. */}
+        <div data-story className="relative" style={pinned ? { height: '760svh' } : undefined}>
+          <div className={pinned ? 'sticky top-0 h-[100svh] overflow-hidden' : ''}>
+            {/* 01 the tangle: the line sits low, under the knot */}
+            <div {...cap(0)}>
+              <div className={at('inset-x-0 bottom-[13svh] px-6 text-center')}>
+                <h1 className={`${big} text-[2.7rem] sm:text-6xl lg:text-8xl`}>
+                  Every idea starts <span className={grad}>as a tangle.</span>
+                </h1>
+                <p className={`${small} mt-4`}>Delpat is two founders who build software for other founders.</p>
+              </div>
             </div>
-          </div>
-        </section>
 
-        {/* STAGE 1: THE PROBLEM. The core breaks apart. */}
-        <section data-stage="1" className="relative flex min-h-[110svh] items-center px-6 md:px-12 lg:px-20 py-24">
-          <div className="w-full max-w-7xl mx-auto">
-            <motion.div {...reveal()} className="max-w-3xl mx-auto text-center">
-              <p className={eyebrow}>The problem</p>
-              <h2 className={h2}>
-                You have the idea. <span className={grad}>The execution is what&apos;s breaking.</span>
-              </h2>
-            </motion.div>
-            <div className="mt-[28vh] grid md:grid-cols-3 gap-4 md:gap-6">
-              {PAIN.map(({ icon: Icon, title, body }, i) => (
-                <motion.div
-                  key={title}
-                  {...reveal(i * 0.1)}
-                  className="rounded-2xl border border-border bg-card/70 p-6 backdrop-blur-md"
-                >
-                  <Icon className="w-6 h-6 text-primary" />
-                  <h3 className="mt-4 text-lg font-semibold text-foreground">{title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{body}</p>
-                </motion.div>
-              ))}
+            {/* 02 one thread: the line stands beside it */}
+            <div {...cap(1)}>
+              <div className={at('left-6 top-[24svh] max-w-[62%] md:left-[9%] md:top-[34svh] md:max-w-[34%]')}>
+                <h2 className={`${big} text-4xl sm:text-5xl lg:text-7xl`}>
+                  We pull it into <span className={grad}>one thread.</span>
+                </h2>
+                <p className={`${small} mt-4`}>One scope. One fixed price. Agreed before any code.</p>
+              </div>
             </div>
-          </div>
-        </section>
 
-        {/* STAGE 2: THREE ENGINES. The shards snap into three machines. */}
-        <section data-stage="2" className="relative flex min-h-[115svh] items-center px-6 md:px-12 lg:px-20 py-24">
-          <div className="w-full max-w-7xl mx-auto flex flex-col justify-between min-h-[85svh]">
-            <motion.div {...reveal()} className="max-w-3xl mx-auto text-center">
-              <p className={eyebrow}>What we do</p>
-              <h2 className={h2}>
-                Three engines. <span className={grad}>One operating system.</span>
-              </h2>
-              <p className="text-halo mt-4 text-muted-foreground md:text-lg">
-                A cube that ships, a gyroscope that runs the business, a loop that never stops.{' '}
-                <span className="md:hidden">Swipe the cards to switch engines.</span>
-                <span className="hidden md:inline">Hover a card to power up its engine.</span>
-              </p>
-            </motion.div>
-
-            {/* phones: a swipe row, so the engine above stays in view while the cards change it */}
-            <div
-              data-engine-row
-              className="flex md:grid md:grid-cols-3 gap-4 md:gap-6 mt-[30vh] md:mt-[24vh] -mx-6 px-6 md:mx-0 md:px-0 pt-1 pb-3 overflow-x-auto md:overflow-visible snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {ENGINES.map(({ icon: Icon, tag, title, body, href }, i) => (
-                <a
-                  key={tag}
-                  href={href}
-                  data-engine={i}
-                  onMouseEnter={() => machine.setHover(i)}
-                  onMouseLeave={() => machine.setHover(-1)}
-                  onFocus={() => machine.setHover(i)}
-                  onBlur={() => machine.setHover(-1)}
-                  className="group w-[82%] shrink-0 snap-center md:w-auto rounded-2xl border border-border bg-card/75 p-6 backdrop-blur-md transition-all hover:-translate-y-1 hover:border-primary/60 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary via-secondary to-accent text-white">
-                    <Icon className="w-5 h-5" />
-                  </span>
-                  <span className="mt-4 block text-xs font-semibold uppercase tracking-wider text-primary">
-                    0{i + 1} · {tag}
-                  </span>
-                  <span className="mt-1 block text-lg font-semibold text-foreground">{title}</span>
-                  <span className="mt-2 block text-sm text-muted-foreground leading-relaxed">{body}</span>
-                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-                    Learn more <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </span>
-                </a>
-              ))}
+            {/* 03 three ways: the line sits above the strings */}
+            <div {...cap(2)}>
+              <div className={at('inset-x-0 top-[15svh] px-6 text-center')}>
+                <h2 className={`${big} text-4xl sm:text-5xl lg:text-7xl`}>
+                  Three ways <span className={grad}>we build.</span>
+                </h2>
+                {!webgl && (
+                  <ul className="mt-6 flex flex-wrap justify-center gap-3">
+                    {ENGINE_CHIPS.map((e) => (
+                      <li key={e.label}>
+                        <Link href={e.href} className="rounded-full border border-border px-4 py-2 text-sm text-foreground">
+                          {e.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </div>
-          </div>
-        </section>
 
-        {/* STAGE 3: HOW IT WORKS. The engines become a pipeline. */}
-        <section data-stage="3" className="relative flex min-h-[110svh] items-center px-6 md:px-12 lg:px-20 py-24">
-          <div className="w-full max-w-7xl mx-auto flex flex-col justify-between min-h-[80svh]">
-            <motion.div {...reveal()} className="max-w-3xl mx-auto text-center">
-              <p className={eyebrow}>How it works</p>
-              <h2 className={h2}>
-                From first call to <span className={grad}>live product</span>
-              </h2>
-            </motion.div>
-            <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mt-[26vh]">
-              {STEPS.map(({ icon: Icon, title, body }, i) => (
-                <motion.li
-                  key={title}
-                  {...reveal(i * 0.08)}
-                  className="ml-12 sm:ml-0 rounded-2xl border border-border bg-card/75 p-6 backdrop-blur-md"
+            {/* 04 the weave: the line sits in the top corner, clear of the cloth */}
+            <div {...cap(3)}>
+              <div className={at('left-6 right-6 top-[14svh] md:left-[8%] md:right-auto md:top-[30svh] md:max-w-[30%]')}>
+                <h2 className={`${big} text-4xl sm:text-5xl lg:text-6xl`}>
+                  Row by row. <span className={grad}>A demo every week.</span>
+                </h2>
+                <Link
+                  href="/how-we-work"
+                  data-cursor="Open"
+                  className="group pointer-events-auto mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary"
                 >
-                  <span className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                      <Icon className="w-5 h-5" />
-                    </span>
-                    <span className="text-xs font-semibold tracking-widest text-muted-foreground">0{i + 1}</span>
-                  </span>
-                  <h3 className="mt-4 text-lg font-semibold text-foreground">{title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{body}</p>
-                </motion.li>
-              ))}
-            </ol>
+                  How we work
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+              </div>
+            </div>
+
+            {/* 05 proof: the line on top, the spotlighted result underneath */}
+            <div {...cap(4)}>
+              <div className={at('inset-x-0 top-[13svh] px-6 text-center')}>
+                <h2 className={`${big} text-4xl sm:text-5xl lg:text-6xl`}>
+                  Numbers, <span className={grad}>not promises.</span>
+                </h2>
+              </div>
+              <div className={at('inset-x-0 bottom-[9svh] px-6 text-center')}>
+                <SpotLine />
+              </div>
+            </div>
+
+            {/* 06 your turn: the mark in the cloth, the line and the button under it */}
+            <div {...cap(5)}>
+              <div className={at('inset-x-0 bottom-[10svh] px-6 text-center')}>
+                <h2 className={`${big} text-4xl sm:text-5xl lg:text-7xl`}>
+                  Bring us your <span className={grad}>loose end.</span>
+                </h2>
+                <div className="pointer-events-auto mt-7 inline-block">
+                  <Button
+                    href="/contact"
+                    variant="gradient-monotone"
+                    className="px-8 py-4 text-base md:text-lg font-semibold rounded-2xl inline-flex items-center gap-3"
+                  >
+                    Book a Discovery Call
+                    <ArrowRight className="w-5 h-5" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            {pinned && <Progress />}
           </div>
-        </section>
-
-        {/* PROOF: existing sections, unchanged */}
-        <SocialProofSection />
-        <EnhancedTestimonialsCarousel />
-
-        {/* STAGE 4: CTA. Everything converges back into the core. */}
-        <section
-          data-stage="4"
-          className="relative flex min-h-[100svh] items-end justify-center px-6 md:px-12 lg:px-20 pt-24 pb-24"
-        >
-          <motion.div
-            {...reveal()}
-            className="max-w-3xl mx-auto text-center rounded-3xl border border-border bg-card/70 p-8 md:p-14 backdrop-blur-md"
-          >
-            <h2 className={h2}>
-              Ready to <span className={grad}>execute your vision?</span>
-            </h2>
-            <p className="mt-4 text-base md:text-lg text-muted-foreground">
-              Stop planning. Start building. Let&apos;s turn your idea into a tool that drives growth.
-            </p>
-            <Button
-              href="/contact"
-              variant="gradient-monotone"
-              className="mt-8 px-8 py-4 text-base md:text-lg font-semibold rounded-2xl inline-flex items-center gap-3"
-            >
-              Get your free execution roadmap
-              <ArrowRight className="w-5 h-5" />
-            </Button>
-          </motion.div>
-        </section>
+        </div>
       </div>
     </div>
   );
