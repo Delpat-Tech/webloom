@@ -1,23 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { DatabaseService } from "@/lib/api";
 
-// GET handler
-export async function GET(req: NextRequest) {
-  try {
-    const partners = await DatabaseService.getPartners();
-    return NextResponse.json(partners, {
-      status: 200,
-      headers: { 'Cache-Control': 'no-store' }
-    });
-  } catch (err) {
-    const errorMessage = err instanceof Error ? err.message : "Unknown error";
-    console.error("Error fetching partners:", errorMessage);
-    return NextResponse.json(
-      { message: "Failed to fetch partners", error: errorMessage },
-      { status: 500 }
-    );
-  }
-}
+// No GET: this route is public, and listing partner applications gave anyone
+// their names, emails and phone numbers. The site only submits them (POST).
 
 // POST handler
 export async function POST(req: NextRequest) {

@@ -2,23 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { DatabaseService } from "@/lib/api";
 import { osRequest } from "@/lib/os-client";
 
-// GET handler — reads directly from local DB
-export async function GET(_req: NextRequest) {
-  try {
-    const leads = await DatabaseService.getLeads();
-    return NextResponse.json(leads, {
-      status: 200,
-      headers: { 'Cache-Control': 'no-store' },
-    });
-  } catch (err) {
-    const errorMessage = err instanceof Error ? err.message : "Unknown error";
-    console.error("Error fetching leads:", errorMessage);
-    return NextResponse.json(
-      { message: "Failed to fetch leads", error: errorMessage },
-      { status: 500 }
-    );
-  }
-}
+// No GET: this route is public, and listing leads gave anyone every lead's
+// contact details. The site only submits leads (POST).
 
 // POST handler
 export async function POST(req: NextRequest) {
