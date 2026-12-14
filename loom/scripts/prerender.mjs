@@ -67,18 +67,30 @@ for (const [from, to] of redirectList) {
   );
 }
 writeFileSync(join(dist, '_redirects'), redirectList.map(([from, to]) => `/${from} /${to} 301`).join('\n') + '\n');
-writeFileSync(
-  join(root, 'vercel.json'),
-  JSON.stringify(
-    {
-      cleanUrls: true,
-      trailingSlash: false,
-      redirects: redirectList.map(([from, to]) => ({ source: `/${from}`, destination: `/${to}`, permanent: true })),
-    },
-    null,
-    2
-  ) + '\n'
-);
+// Vercel settings. Two copies, so the site deploys whichever folder the Vercel project
+// is rooted at: loom/vercel.json (project rooted at loom) and vercel.json at the top of
+// the repository (project rooted at the repository, which builds and serves loom).
+const hosting = {
+  cleanUrls: true,
+  trailingSlash: false,
+  redirects: [
+    ...redirectList.map(([from, to]) => ({ source: `/${from}`, destination: `/${to}`, permanent: true })),
+    { source: '/collaborate', destination: '/partner', permanent: true },
+  ],
+};
+writeFileSync(join(root, 'vercel.json'), JSON.stringify(hosting, null, 2) + '\n');
+try {
+  writeFileSync(
+    join(root, '..', 'vercel.json'),
+    JSON.stringify(
+      { framework: null, installCommand: 'npm ci --prefix loom', buildCommand: 'npm run build --prefix loom', outputDirectory: 'loom/dist', ...hosting },
+      null,
+      2
+    ) + '\n'
+  );
+} catch {
+  // the parent folder is not there when the project is rooted at loom; nothing to do
+}
 
 const today = new Date().toISOString().slice(0, 10);
 writeFileSync(join(dist, 'sitemap.xml'), sitemap(today));

@@ -20,8 +20,10 @@ echo "Pulling from DEPLOY repo..."
 git remote set-url origin "$url2"
 git pull origin main
 
+# The live site is the standalone project in loom/ (see vercel.json).
 echo "Running build..."
-npm run build
+npm ci --prefix loom
+npm run build --prefix loom
 
 echo "Determining next sync commit number..."
 last_commit_msg="$(git log -1 --pretty=%B)"

@@ -17,7 +17,9 @@ git pull origin main
 
 # Step 3: Run the build command and check for type errors
 Write-Host "Running build..."
-& npm run build
+# The live site is the standalone project in loom/ (see vercel.json).
+& npm ci --prefix loom
+& npm run build --prefix loom
 if ($LASTEXITCODE -ne 0) {
     Write-Host "Build failed. Fix type errors before pushing." -ForegroundColor Red
     exit 1

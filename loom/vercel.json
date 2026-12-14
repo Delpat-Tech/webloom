@@ -506,6 +506,11 @@
       "source": "/resources/bridge-the-execution-gap",
       "destination": "/notes/bridge-the-execution-gap",
       "permanent": true
+    },
+    {
+      "source": "/collaborate",
+      "destination": "/partner",
+      "permanent": true
     }
   ]
 }

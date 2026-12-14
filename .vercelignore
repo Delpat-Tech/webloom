@@ -1,0 +1,5 @@
+# The live site is the standalone project in loom/. Vercel only needs that folder and
+# vercel.json; the previous Next.js app in this repository is no longer deployed.
+/*
+!/loom
+!/vercel.json
