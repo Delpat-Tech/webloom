@@ -1,34 +1,28 @@
-import { portfolioItems, type PortfolioItem } from '../data/portfolio-data';
+import { OFFERS } from '../content/offers';
+import { PUBLIC, splitTitle as split, type PortfolioItem } from '../data/projects';
 import { el, esc, linkAttrs } from '../dom';
 import { closing, hero } from './doc';
 
-/** Case studies, straight from the project data. Only work the client has agreed can be shown. */
-const PUBLIC = portfolioItems.filter((p) => p.client.publiclyUsable);
+/** Case studies, straight from the project data. */
 
 const TRACKS: { key: PortfolioItem['meta']['serviceTrack'] | 'All'; label: string }[] = [
   { key: 'All', label: 'All' },
-  { key: 'Product MVP', label: 'Products' },
-  { key: 'Internal OS', label: 'Systems' },
-  { key: 'Automation MVP', label: 'Automation' },
-  { key: 'Custom', label: 'Rescue and custom' },
+  { key: 'Product MVP', label: 'Zero to Live' },
+  { key: 'Internal OS', label: 'Command Centre' },
+  { key: 'Automation MVP', label: 'Hands-Free' },
+  { key: 'Custom', label: 'Rescues' },
   { key: 'R&D', label: 'R&D' },
 ];
-
-/** "Client: what happened" -> the two halves, so the list can show them on separate lines. */
-function split(title: string): [string, string] {
-  const i = title.indexOf(':');
-  return i > 0 ? [title.slice(0, i).trim(), title.slice(i + 1).trim()] : [title, ''];
-}
 
 export function workView(into: HTMLElement) {
   const page = el('article', 'page');
   page.innerHTML =
-    hero('Work', 'Numbers,|not promises.', `${PUBLIC.length} projects we can show, each with the result it produced.`) +
+    hero('Work', 'Numbers,|not promises.', `${PUBLIC.length} projects we can show, each with the result it produced.`, true) +
     `<nav class="filters rv" aria-label="Filter by kind of work">${TRACKS.map(
       (t, i) => `<button type="button" class="filter${i === 0 ? ' on' : ''}" data-track="${t.key}">${t.label}</button>`
     ).join('')}</nav>
-    <ul class="work"></ul>` +
-    closing();
+    <ul class="work" id="proof"></ul>` +
+    closing('Want a result|like these?');
   const list = page.querySelector<HTMLElement>('.work')!;
   const draw = (track: string) => {
     const items = PUBLIC.filter((p) => track === 'All' || p.meta.serviceTrack === track)
@@ -55,15 +49,12 @@ export function workView(into: HTMLElement) {
   into.append(page);
 }
 
-export function findProject(id: string): PortfolioItem | undefined {
-  return PUBLIC.find((p) => p.id === id);
-}
-
 export function projectView(into: HTMLElement, p: PortfolioItem) {
   const [name, what] = split(p.cardTitle);
   const m = p.outcome.headlineMetric;
   const impact = [p.story.impact.time, p.story.impact.money, p.story.impact.risk].filter(Boolean) as string[];
   const stack = Object.values(p.techStack).flat().filter(Boolean) as string[];
+  const offer = OFFERS.find((o) => o.tracks.includes(p.meta.serviceTrack));
   const page = el('article', 'page');
   const sec = (h: string, body: string) => `<section class="blk prose rv"><h2 class="h">${h}</h2><div class="body">${body}</div></section>`;
   const para = (t: string) => `<p>${esc(t)}</p>`;
@@ -71,7 +62,7 @@ export function projectView(into: HTMLElement, p: PortfolioItem) {
 
   page.innerHTML =
     `<header class="hero case"><p class="kicker"><a href="/work" data-cursor="Back">Work</a> / ${esc(p.meta.serviceTrack)}</p>
-      <h1 class="big">${esc(name)}${what ? `<em>${esc(what)}</em>` : ''}</h1></header>
+      <h1 class="big">${esc(name)}${what ? `<span class="vh">: </span><em>${esc(what)}</em>` : ''}</h1></header>
     <section class="blk rv"><dl class="stats one"><div><dt>${esc(m.value)}</dt><dd>${esc(m.label)}</dd></div></dl></section>` +
     sec('The problem', para(p.story.problem) + (impact.length ? bullets(impact) : '') + (p.story.previousSolution ? para(p.story.previousSolution) : '')) +
     sec('What we were asked to do', para(p.execution.coreMandate)) +
@@ -87,6 +78,11 @@ export function projectView(into: HTMLElement, p: PortfolioItem) {
     (p.meta.links.live
       ? `<section class="blk rv"><ul class="links"><li><a ${linkAttrs(p.meta.links.live)} data-cursor="Open"><span>See it live</span><i>→</i></a></li></ul></section>`
       : '') +
-    closing();
+    (offer
+      ? `<section class="blk rv"><h2 class="h">How we did it</h2><ul class="links"><li><a href="${offer.href}" data-cursor="Open"><span>${esc(
+          offer.name
+        )}</span><small>${esc(offer.promise)}</small><i>→</i></a></li></ul></section>`
+      : '') +
+    closing('Want a result|like this?');
   into.append(page);
 }

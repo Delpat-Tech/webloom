@@ -93,11 +93,38 @@ export const VERT = /* glsl */ `
     return vec3(x, (vv - 0.5) * HC, 0.0);
   }
 
-  // 2: the warp, in three bands. A band can be plucked like a string.
+  // 2: the warp, in three bands, one per service. Each band has its own shape and motion,
+  // and any band can be plucked like a string.
   vec3 warp(float u) {
     float j; float v;
     vec3 p = warpAt(u, GAP, j, v);
     float band = floor(j / 12.0);
+    float jj = j - band * 12.0;                          // thread within the band, 0..11
+    float t = p.y / HC + 0.5;                            // bottom 0, top 1
+    float cx = ((12.0 * band + 5.5) / (NW - 1.0) - 0.5) * WC + (band - 1.0) * GAP;
+
+    if (band < 0.5) {
+      // Zero to Live: threads climb from nothing to full height, left to right, like a launch
+      float h = (jj + 1.0) / 12.0;
+      float grow = 0.82 + 0.18 * sin(uTime * 0.9 + jj * 0.5);
+      p.y = -HC * 0.5 + t * HC * h * grow;
+      gLift += smoothstep(0.9, 1.0, t) * 1.3;                                   // bright tips
+      gLift += pow(max(0.0, sin(t * 5.0 - uTime * 2.2 + jj * 0.3)), 14.0) * 0.6; // energy rising
+    } else if (band < 1.5) {
+      // Command Centre: every thread is drawn up into one point, and it breathes
+      float pinch = smoothstep(0.0, 1.0, t);
+      float open = 0.05 + 0.03 * sin(uTime * 1.3);
+      p.x = cx + (p.x - cx) * mix(1.0, open, pinch * pinch);
+      gLift += smoothstep(0.86, 1.0, t) * 1.5;                                   // the hub glows
+      gLift += pow(max(0.0, sin(t * 4.0 - uTime * 1.6)), 18.0) * 0.5;            // signals to the hub
+    } else {
+      // Hands-Free: the threads move by themselves, waves running down them
+      float ph = p.y * 2.6 - uTime * 1.9 + jj * 0.55;
+      p.x += sin(ph) * 0.075 * sin(t * PI);
+      p.z += cos(ph) * 0.1 * sin(t * PI);
+      gLift += pow(max(0.0, sin(t * 9.0 + uTime * 2.6 + jj * 1.7)), 16.0) * 0.9; // packets running
+    }
+
     float amp = band < 0.5 ? uPluck.x : band < 1.5 ? uPluck.y : uPluck.z;
     p.z += sin(v * PI) * sin(uTime * 13.0 + j) * 0.16 * amp;
     gLift += amp * 0.6;

@@ -3,7 +3,7 @@ import { el, esc } from '../dom';
 import { closing, hero } from './doc';
 
 /** Articles, newest first. */
-const LIST = Object.values(ARTICLES)
+export const ARTICLE_LIST = Object.values(ARTICLES)
   .filter((a) => a.status === 'published')
   .sort((a, b) => b.published_at.localeCompare(a.published_at));
 
@@ -68,8 +68,8 @@ function markdown(src: string, skipTitle: string): string {
 export function articlesView(into: HTMLElement) {
   const page = el('article', 'page');
   page.innerHTML =
-    hero('Notes', 'What we think|while we build.', `${LIST.length} short pieces on how we work and why.`) +
-    `<section class="blk rv"><ul class="links">${LIST.map(
+    hero('Notes', 'What we think|while we build.', `${ARTICLE_LIST.length} short pieces on how we work and why.`) +
+    `<section class="blk rv"><ul class="links">${ARTICLE_LIST.map(
       (a) =>
         `<li><a href="/notes/${esc(a.slug)}" data-cursor="Read"><span>${esc(a.title)}</span><small>${esc(date(a.published_at))} · ${
           a.reading_time_minutes
@@ -80,11 +80,11 @@ export function articlesView(into: HTMLElement) {
 }
 
 export function findArticle(slug: string): Article | undefined {
-  return LIST.find((a) => a.slug === slug);
+  return ARTICLE_LIST.find((a) => a.slug === slug);
 }
 
 export function articleView(into: HTMLElement, a: Article) {
-  const next = LIST[(LIST.indexOf(a) + 1) % LIST.length];
+  const next = ARTICLE_LIST[(ARTICLE_LIST.indexOf(a) + 1) % ARTICLE_LIST.length];
   const page = el('article', 'page');
   const [head, ...rest] = a.title.replace(/\.$/, '').split(' ');
   // tint the back half of the title, like every other headline

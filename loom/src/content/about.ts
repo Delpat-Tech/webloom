@@ -5,7 +5,7 @@ export const page: PageDoc = {
   title: 'About Delpat',
   kicker: 'About us',
   headline: 'Ideas are everywhere.|Execution is rare.',
-  lead: 'Delpat is two founders who build software for other founders. We know the gap between an idea and a working product because we have crossed it ourselves.',
+  lead: 'Delpat is a software studio for founders and growing businesses. We know the gap between an idea and a working product because we have crossed it ourselves.',
   motif: 'thread',
   blocks: [
     {

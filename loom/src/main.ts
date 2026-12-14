@@ -1,27 +1,16 @@
 import '@fontsource-variable/manrope';
 import './style.css';
-import type { Motif, PageDoc } from './content/types';
+import { BOOKING } from './content/offers';
 import { startCursor } from './cursor';
-import { el, esc } from './dom';
-import { startThread, type Thread } from './thread';
-import { articleView, articlesView, findArticle } from './views/articles';
-import { contactView } from './views/contact';
-import { docView } from './views/doc';
-import { homeView } from './views/home';
-import { findProject, projectView, workView } from './views/work';
+import { currentSlug, jsonLd, menuHtml, resolve, type Route } from './routes';
+import { SITE_URL } from './site';
+import type { Thread } from './thread';
 
 /**
  * A small single-page app. The thread canvas is created once and stays alive, so going
- * from one page to another morphs the thread instead of reloading it.
+ * from one page to another morphs the thread instead of reloading it. Each page is also
+ * written out as real HTML at build time (see prerender.ts); this script then takes over.
  */
-
-// every content file in src/content exports `page`
-const docs = new Map<string, PageDoc>();
-for (const mod of Object.values(import.meta.glob<{ page?: PageDoc }>('./content/*.ts', { eager: true }))) {
-  if (mod.page) docs.set(mod.page.slug, mod.page);
-}
-
-const SCENE: Record<Motif, number> = { tangle: 0, thread: 1, warp: 2, weave: 3, swatches: 4, mark: 5 };
 
 const root = document.documentElement;
 const view = document.getElementById('view')!;
@@ -29,35 +18,24 @@ const canvas = document.getElementById('gl') as HTMLCanvasElement;
 const menu = document.getElementById('menu')!;
 const menuBtn = document.getElementById('menu-btn')!;
 
+// The 3D engine is the heavy part of the site, so it loads after the page is on screen.
 let thread: Thread | null = null;
-try {
-  thread = startThread(canvas);
-  startCursor();
-} catch (err) {
-  // no WebGL: every page still works as plain text on the dark background
-  console.warn('WebGL unavailable, showing plain pages', err);
-  root.classList.add('no-gl');
-}
+let showThread = () => {}; // hands the current page to the engine; set by render()
+import('./thread')
+  .then(({ startThread }) => {
+    thread = startThread(canvas);
+    showThread();
+    startCursor();
+  })
+  .catch((err) => {
+    // no WebGL: every page still works as plain text on the dark background
+    console.warn('WebGL unavailable, showing plain pages', err);
+    root.classList.add('no-gl');
+  });
 
 // ---------------------------------------------------------------- menu
 
-const NAV: { label: string; href: string }[] = [
-  { label: 'Work', href: '/work' },
-  { label: 'What we do', href: '/what-we-do' },
-  { label: 'How we work', href: '/how-we-work' },
-  { label: 'Who we help', href: '/who-we-help' },
-  { label: 'Why Delpat', href: '/why-delpat' },
-  { label: 'About', href: '/about' },
-  { label: 'Real Estate CRM', href: '/real-estate-crm' },
-  { label: 'Partner with us', href: '/partner' },
-  { label: 'Playbook', href: '/playbook' },
-  { label: 'Notes', href: '/notes' },
-  { label: 'Contact', href: '/contact' },
-];
-menu.innerHTML =
-  `<nav aria-label="All pages"><ul>${NAV.map((n, i) => `<li style="--i:${i}"><a href="${n.href}" data-cursor="Open">${esc(n.label)}</a></li>`).join(
-    ''
-  )}</ul></nav><p class="menu-foot"><a href="/legal/terms">Terms</a><a href="/legal/privacy">Privacy</a><a href="mailto:info@delpat.in">info@delpat.in</a></p>`;
+menu.innerHTML = menuHtml();
 
 const setMenu = (open: boolean) => {
   root.classList.toggle('menu-open', open);
@@ -87,69 +65,62 @@ function reveal() {
   view.querySelectorAll('.rv').forEach((n) => io!.observe(n));
 }
 
-function notFound() {
-  const page = el('article', 'page');
-  page.innerHTML = `<header class="hero"><p class="kicker">Lost thread</p><h1 class="big">This page <em>came loose.</em></h1><p class="lead">It may have moved. The work and the way in are still here.</p></header>
-    <section class="blk"><ul class="links"><li><a href="/" data-cursor="Open"><span>Back to the start</span><i>→</i></a></li><li><a href="/work" data-cursor="Open"><span>See the work</span><i>→</i></a></li></ul></section>`;
-  view.append(page);
+/** Keeps the head in step with the page, for people sharing links and for crawlers that run scripts. */
+function setHead(route: Route) {
+  const canonical = `${SITE_URL}/${route.slug}`;
+  document.title = route.title;
+  const set = (sel: string, attr: string, value: string) => document.head.querySelector(sel)?.setAttribute(attr, value);
+  set('meta[name="description"]', 'content', route.description);
+  set('link[rel="canonical"]', 'href', canonical);
+  set('meta[property="og:title"]', 'content', route.title);
+  set('meta[property="og:description"]', 'content', route.description);
+  set('meta[property="og:url"]', 'content', canonical);
+  set('meta[name="robots"]', 'content', route.found ? 'index, follow' : 'noindex');
+  const ld = document.getElementById('ld');
+  if (ld) ld.textContent = jsonLd(route);
 }
 
+// the booking bar that follows on phones, on pages that sell
+const dock = document.getElementById('dock') as HTMLAnchorElement;
+dock.href = BOOKING;
+addEventListener('scroll', () => root.classList.toggle('scrolled', scrollY > innerHeight * 0.6), { passive: true });
+
 function render(path: string) {
-  const slug = path.replace(/^\/+|\/+$/g, '');
+  let slug = path.replace(/^\/+|\/+$/g, '');
+  const now = currentSlug(slug);
+  if (now !== slug) {
+    slug = now;
+    history.replaceState(null, '', `/${slug}`);
+  }
+  const route = resolve(slug);
   view.innerHTML = '';
   setMenu(false);
-  root.classList.remove('end');
-  let title = 'Delpat';
-  let scene = 0;
-  let isStory = false;
+  root.classList.remove('end', 'scrolled');
+  root.classList.toggle('sell', route.sell);
 
-  if (slug === '') {
-    isStory = true;
-    const hud = homeView(view);
-    title = 'Delpat. Every idea starts as a tangle.';
-    thread?.story(hud);
-  } else if (slug === 'work') {
-    workView(view);
-    title = 'Work | Delpat';
-    scene = SCENE.swatches;
-  } else if (slug.startsWith('work/')) {
-    const p = findProject(slug.slice(5));
-    if (p) {
-      projectView(view, p);
-      title = `${p.cardTitle} | Delpat`;
-      scene = SCENE.weave;
-    } else notFound();
-  } else if (slug === 'notes') {
-    articlesView(view);
-    title = 'Notes | Delpat';
-    scene = SCENE.tangle;
-  } else if (slug.startsWith('notes/')) {
-    const a = findArticle(slug.slice(6));
-    if (a) {
-      articleView(view, a);
-      title = `${a.title} | Delpat`;
-      scene = SCENE.thread;
-    } else notFound();
-  } else if (slug === 'contact') {
-    contactView(view);
-    title = 'Contact | Delpat';
-    scene = SCENE.mark;
-  } else if (docs.has(slug)) {
-    const doc = docs.get(slug)!;
-    docView(view, doc);
-    title = /delpat/i.test(doc.title) ? doc.title : `${doc.title} | Delpat`;
-    scene = SCENE[doc.motif] ?? 0;
-  } else notFound();
-
-  if (!isStory) {
-    thread?.page(scene);
+  let scene = route.scene;
+  const hud = route.draw(view, {
+    onScene: (sc) => {
+      scene = sc;
+      thread?.page(sc);
+    },
+  });
+  showThread = () => {
+    if (route.story && hud) thread?.story(hud);
+    else if (scene >= 0) thread?.page(scene);
+  };
+  showThread();
+  if (!route.story) {
     root.classList.remove('story');
     reveal();
   }
-  document.title = title;
+  setHead(route);
   scrollTo(0, 0);
   document.querySelectorAll<HTMLAnchorElement>('.bar-nav a, #menu a').forEach((a) => {
-    a.classList.toggle('on', a.pathname !== '/' && path.startsWith(a.pathname));
+    // the menu marks the exact page; the top bar also lights up for pages beneath it
+    const inMenu = Boolean(a.closest('#menu'));
+    const here = `/${slug}`;
+    a.classList.toggle('on', a.pathname !== '/' && (inMenu ? here === a.pathname : here.startsWith(a.pathname)));
   });
 }
 
@@ -159,6 +130,11 @@ addEventListener('click', (e) => {
   const a = (e.target as Element | null)?.closest?.('a') as HTMLAnchorElement | null;
   if (!a || a.target === '_blank' || a.origin !== location.origin || a.hasAttribute('download')) return;
   e.preventDefault();
+  if (a.pathname === location.pathname && a.hash) {
+    // a link to a part of this page
+    document.getElementById(a.hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
   if (a.pathname !== location.pathname) {
     history.pushState(null, '', a.pathname);
     render(a.pathname);

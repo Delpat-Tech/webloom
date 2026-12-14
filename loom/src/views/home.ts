@@ -14,13 +14,16 @@ export function homeView(into: HTMLElement): StoryHud {
   spotLink.append(spotName, spotResult);
 
   const counter = el('p', 'counter');
-  const cue = el('p', 'cue', 'Scroll to pull the thread');
+  // the short version leaves room for the scene counter on a phone
+  const cue = el('p', 'cue', innerWidth < 900 ? 'Swipe up' : 'Scroll to pull the thread');
   stage.append(counter, cue);
 
   const hud: StoryHud = { caps, labels, counter, cue, spotName, spotResult, spotLink, hoverBand: -1, spotLock: -1 };
 
   SCENES.forEach((sc, i) => {
     const cap = el('section', `cap c${i}`);
+    // the engine takes over these styles on its first frame
+    if (i === 0) cap.style.cssText = 'opacity:1;visibility:visible';
     const box = el('div', 'cap-in');
     const [a, b] = sc.line.split('|');
     box.append(el(i === 0 ? 'h1' : 'h2', 'line', `${a} <em>${b}</em>`));
@@ -32,10 +35,13 @@ export function homeView(into: HTMLElement): StoryHud {
       box.append(more);
     }
     if (i === 5) {
-      const cta = el('a', 'cta', 'Book a discovery call <span>→</span>');
+      const cta = el('a', 'cta', 'Book a free call <span>→</span>');
       cta.href = CONTACT;
       cta.dataset.cursor = 'Go';
-      box.append(cta, el('p', 'hint', 'Touch the cloth'));
+      const fit = el('a', 'more', 'Not sure what you need? Find out in 30 seconds <span>→</span>');
+      fit.href = '/start';
+      fit.dataset.cursor = 'Open';
+      box.append(cta, el('br'), fit, el('p', 'hint', 'Touch the cloth'));
     }
     cap.append(box);
     if (i === 4) cap.append(spotLink); // the result of the swatch in the spotlight

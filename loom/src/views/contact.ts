@@ -1,9 +1,6 @@
+import { BOOKING, EMAIL, FAQ } from '../content/offers';
 import { el } from '../dom';
-import { hero } from './doc';
-
-// The same booking link and address the current site uses.
-const BOOKING = 'https://calendar.app.google/EcquL1pfD3PBvicq8';
-const EMAIL = 'info@delpat.in';
+import { faqBlock, hero, promiseBlock } from './doc';
 
 const GOALS = [
   'I need to build a product to test my idea',
@@ -34,6 +31,8 @@ export function contactView(into: HTMLElement) {
       <li><span class="when">Day 1</span><h3>A person replies</h3><p>Not a bot, and not a sales sequence.</p></li>
       <li><span class="when">First</span><h3>A discovery call</h3><p>We map the problem and what done looks like.</p></li>
       <li><span class="when">Then</span><h3>A fixed price and scope</h3><p>Agreed before any code is written.</p></li>
-    </ol></section>`;
+    </ol></section>` +
+    promiseBlock('What you can count on') +
+    faqBlock([FAQ.price, FAQ.time, FAQ.nda]);
   into.append(page);
 }

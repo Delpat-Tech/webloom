@@ -195,6 +195,7 @@ export function startThread(canvas: HTMLCanvasElement): Thread {
   let vw = 1, vh = 1, W = 1, H = 1; // world and pixel size of the view
   let index = 0; // the scene we are on, or heading to
   let fade = 1;
+  let pageAmt = 0;
   let pull = 0; // how far a finger is dragging toward the next scene, in scenes
   let stage = 0, prevStage = 0, stageVel = 0, grow = 0;
   let lockUntil = 0;
@@ -227,7 +228,7 @@ export function startThread(canvas: HTMLCanvasElement): Thread {
   // One gesture, one scene. Any swipe, wheel or key press carries the thread all the way
   // to the next scene; nothing can stall half way. The motion itself is slow and heavy.
   const go = (dir: number) => {
-    if (mode !== 'story') return;
+    if (mode !== 'story' || root.classList.contains('menu-open')) return;
     const next = Math.max(0, Math.min(STAGES - 1, index + dir));
     pull = 0;
     if (next === index) return;
@@ -241,7 +242,7 @@ export function startThread(canvas: HTMLCanvasElement): Thread {
   addEventListener(
     'wheel',
     (e) => {
-      if (mode !== 'story') return;
+      if (mode !== 'story' || root.classList.contains('menu-open')) return;
       e.preventDefault();
       const now = performance.now();
       if (now < lockUntil) return void (wheelAcc = 0); // swallow trackpad momentum
@@ -256,8 +257,8 @@ export function startThread(canvas: HTMLCanvasElement): Thread {
     { passive: false }
   );
   addEventListener('keydown', (e) => {
-    if (mode !== 'story') return;
-    if (['ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key) && !(e.target as HTMLElement).closest('a, button')) {
+    if (mode !== 'story' || root.classList.contains('menu-open')) return;
+    if (['ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key) && !(e.target as Element | null)?.closest?.('a, button')) {
       e.preventDefault();
       go(1);
     } else if (['ArrowUp', 'PageUp'].includes(e.key)) {
@@ -271,7 +272,7 @@ export function startThread(canvas: HTMLCanvasElement): Thread {
   addEventListener(
     'touchstart',
     (e) => {
-      if (mode !== 'story') return;
+      if (mode !== 'story' || root.classList.contains('menu-open')) return;
       touchOn = true;
       touchY = e.touches[0].clientY;
     },
@@ -417,14 +418,20 @@ export function startThread(canvas: HTMLCanvasElement): Thread {
     const cols = portrait ? 2 : 4;
     const pa = place(a, vw, vh, portrait, cols), pb = place(a + 1, vw, vh, portrait, cols);
     const lerp = (i: number) => pa[i] + (pb[i] - pa[i]) * f;
-    const sx = lerp(0), sy = lerp(1);
+    // on inner pages the thread steps out of the way of the words: into the top of the screen
+    // on phones (the headline sits at the bottom), over to the right on wide screens
+    pageAmt += ((mode === 'page' ? 1 : 0) - pageAmt) * k;
+    const sx = lerp(0) * (1 - (portrait ? 0.08 : 0.5) * pageAmt);
+    const sy = lerp(1) * (1 - (portrait ? 0.52 : 0.12) * pageAmt);
     const scale = Math.min(sx, sy);
     // the view follows the newest row up the cloth while it is being woven
     const follow = Wt(3) * (0.5 - grow) * L.HC * 0.18 * sy;
     // behind an inner page the thread rides up with the scroll and dims, leaving the text clear
     const scrolled = mode === 'page' ? scrollY / Math.max(1, H) : 0;
-    fade += ((mode === 'page' ? (portrait ? 0.3 : 0.42) * clamp01(1 - scrolled * 1.5) : 1) - fade) * k;
-    group.position.set(lerp(2), lerp(3) + follow + scrolled * vh * 0.6, 0);
+    fade += ((mode === 'page' ? 0.62 * clamp01(1 - scrolled * 1.5) : 1) - fade) * k;
+    const px = lerp(2) * (1 - pageAmt) + (portrait ? 0 : vw * 0.25) * pageAmt;
+    const py = lerp(3) * (1 - pageAmt) + (portrait ? vh * 0.2 : 0) * pageAmt;
+    group.position.set(px, py + follow + scrolled * vh * 0.6, 0);
     group.scale.set(sx, sy, (sx + sy) / 2);
     group.rotation.x = lerp(4) - pointer.sy * (coarse ? 0.2 : 0.08);
     group.rotation.y = lerp(5) + pointer.sx * (coarse ? 0.35 : 0.16);
@@ -487,7 +494,7 @@ export function startThread(canvas: HTMLCanvasElement): Thread {
     // ---- labels, pinned with the same layout maths as the shader
     for (let b = 0; b < 3; b++) {
       const x = ((12 * b + 5.5) / (L.NW - 1) - 0.5) * L.WC + (b - 1) * L.GAP;
-      put(`b${b}`, x, -L.HC / 2, 0, Wt(2), 26);
+      put(`b${b}`, x, -L.HC / 2, 0, Wt(2), b === 1 ? 64 : 26);
     }
     for (let m = 0; m < MILESTONES.length; m++) {
       const fr = 0.06 + (m / (MILESTONES.length - 1)) * 0.86;

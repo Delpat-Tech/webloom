@@ -1,0 +1,511 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/what-we-do/mvp-engine",
+      "destination": "/zero-to-live",
+      "permanent": true
+    },
+    {
+      "source": "/what-we-do/internal-os",
+      "destination": "/command-centre",
+      "permanent": true
+    },
+    {
+      "source": "/what-we-do/automation-mvp",
+      "destination": "/hands-free",
+      "permanent": true
+    },
+    {
+      "source": "/services/mvp-engine",
+      "destination": "/zero-to-live",
+      "permanent": true
+    },
+    {
+      "source": "/services/internal-os",
+      "destination": "/command-centre",
+      "permanent": true
+    },
+    {
+      "source": "/services/automation-mvp",
+      "destination": "/hands-free",
+      "permanent": true
+    },
+    {
+      "source": "/services",
+      "destination": "/what-we-do",
+      "permanent": true
+    },
+    {
+      "source": "/proof",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/partner-with-us",
+      "destination": "/partner",
+      "permanent": true
+    },
+    {
+      "source": "/resources",
+      "destination": "/notes",
+      "permanent": true
+    },
+    {
+      "source": "/questions",
+      "destination": "/faq",
+      "permanent": true
+    },
+    {
+      "source": "/test-analytics",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/proof/apollo-ventures-script-fix",
+      "destination": "/work/apollo-ventures-script-fix",
+      "permanent": true
+    },
+    {
+      "source": "/proof/cat-prephub",
+      "destination": "/work/cat-prephub",
+      "permanent": true
+    },
+    {
+      "source": "/proof/chart-view-trading-module",
+      "destination": "/work/chart-view-trading-module",
+      "permanent": true
+    },
+    {
+      "source": "/proof/custom-assess",
+      "destination": "/work/custom-assess",
+      "permanent": true
+    },
+    {
+      "source": "/proof/custom-scraping-dashboard",
+      "destination": "/work/custom-scraping-dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/proof/dehazing-ai",
+      "destination": "/work/dehazing-ai",
+      "permanent": true
+    },
+    {
+      "source": "/proof/docx-script-rebuild",
+      "destination": "/work/docx-script-rebuild",
+      "permanent": true
+    },
+    {
+      "source": "/proof/email-automation",
+      "destination": "/work/email-automation",
+      "permanent": true
+    },
+    {
+      "source": "/proof/event-website",
+      "destination": "/work/event-website",
+      "permanent": true
+    },
+    {
+      "source": "/proof/focal-point-scraper",
+      "destination": "/work/focal-point-scraper",
+      "permanent": true
+    },
+    {
+      "source": "/proof/fond-food-delivery",
+      "destination": "/work/fond-food-delivery",
+      "permanent": true
+    },
+    {
+      "source": "/proof/grant-agent-revisions",
+      "destination": "/work/grant-agent-revisions",
+      "permanent": true
+    },
+    {
+      "source": "/proof/grant-report-generator-v1",
+      "destination": "/work/grant-report-generator-v1",
+      "permanent": true
+    },
+    {
+      "source": "/proof/japmala-app",
+      "destination": "/work/japmala-app",
+      "permanent": true
+    },
+    {
+      "source": "/proof/liveoak-grant-generator",
+      "destination": "/work/liveoak-grant-generator",
+      "permanent": true
+    },
+    {
+      "source": "/proof/market-pulse-exchange",
+      "destination": "/work/market-pulse-exchange",
+      "permanent": true
+    },
+    {
+      "source": "/proof/muscle-mentor-ai-fix",
+      "destination": "/work/muscle-mentor-ai-fix",
+      "permanent": true
+    },
+    {
+      "source": "/proof/muscle-mentor-stripe",
+      "destination": "/work/muscle-mentor-stripe",
+      "permanent": true
+    },
+    {
+      "source": "/proof/numerates-website",
+      "destination": "/work/numerates-website",
+      "permanent": true
+    },
+    {
+      "source": "/proof/omega-forex-crm",
+      "destination": "/work/omega-forex-crm",
+      "permanent": true
+    },
+    {
+      "source": "/proof/omega-forex-trading",
+      "destination": "/work/omega-forex-trading",
+      "permanent": true
+    },
+    {
+      "source": "/proof/pygame-neat-bot",
+      "destination": "/work/pygame-neat-bot",
+      "permanent": true
+    },
+    {
+      "source": "/proof/red-flag-app",
+      "destination": "/work/red-flag-app",
+      "permanent": true
+    },
+    {
+      "source": "/proof/spotify-downloader",
+      "destination": "/work/spotify-downloader",
+      "permanent": true
+    },
+    {
+      "source": "/proof/spotify-recommender",
+      "destination": "/work/spotify-recommender",
+      "permanent": true
+    },
+    {
+      "source": "/proof/telegram-crm",
+      "destination": "/work/telegram-crm",
+      "permanent": true
+    },
+    {
+      "source": "/proof/world-clock-app",
+      "destination": "/work/world-clock-app",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/apollo-ventures-script-fix",
+      "destination": "/work/apollo-ventures-script-fix",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/cat-prephub",
+      "destination": "/work/cat-prephub",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/chart-view-trading-module",
+      "destination": "/work/chart-view-trading-module",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/custom-assess",
+      "destination": "/work/custom-assess",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/custom-scraping-dashboard",
+      "destination": "/work/custom-scraping-dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/dehazing-ai",
+      "destination": "/work/dehazing-ai",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/docx-script-rebuild",
+      "destination": "/work/docx-script-rebuild",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/email-automation",
+      "destination": "/work/email-automation",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/event-website",
+      "destination": "/work/event-website",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/focal-point-scraper",
+      "destination": "/work/focal-point-scraper",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/fond-food-delivery",
+      "destination": "/work/fond-food-delivery",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/grant-agent-revisions",
+      "destination": "/work/grant-agent-revisions",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/grant-report-generator-v1",
+      "destination": "/work/grant-report-generator-v1",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/japmala-app",
+      "destination": "/work/japmala-app",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/liveoak-grant-generator",
+      "destination": "/work/liveoak-grant-generator",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/market-pulse-exchange",
+      "destination": "/work/market-pulse-exchange",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/muscle-mentor-ai-fix",
+      "destination": "/work/muscle-mentor-ai-fix",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/muscle-mentor-stripe",
+      "destination": "/work/muscle-mentor-stripe",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/numerates-website",
+      "destination": "/work/numerates-website",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/omega-forex-crm",
+      "destination": "/work/omega-forex-crm",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/omega-forex-trading",
+      "destination": "/work/omega-forex-trading",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/pygame-neat-bot",
+      "destination": "/work/pygame-neat-bot",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/red-flag-app",
+      "destination": "/work/red-flag-app",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/spotify-downloader",
+      "destination": "/work/spotify-downloader",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/spotify-recommender",
+      "destination": "/work/spotify-recommender",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/telegram-crm",
+      "destination": "/work/telegram-crm",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/world-clock-app",
+      "destination": "/work/world-clock-app",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/apollo-ventures-script-fix",
+      "destination": "/work/apollo-ventures-script-fix",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/cat-prephub",
+      "destination": "/work/cat-prephub",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/chart-view-trading-module",
+      "destination": "/work/chart-view-trading-module",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/custom-assess",
+      "destination": "/work/custom-assess",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/custom-scraping-dashboard",
+      "destination": "/work/custom-scraping-dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/dehazing-ai",
+      "destination": "/work/dehazing-ai",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/docx-script-rebuild",
+      "destination": "/work/docx-script-rebuild",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/email-automation",
+      "destination": "/work/email-automation",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/event-website",
+      "destination": "/work/event-website",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/focal-point-scraper",
+      "destination": "/work/focal-point-scraper",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/fond-food-delivery",
+      "destination": "/work/fond-food-delivery",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/grant-agent-revisions",
+      "destination": "/work/grant-agent-revisions",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/grant-report-generator-v1",
+      "destination": "/work/grant-report-generator-v1",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/japmala-app",
+      "destination": "/work/japmala-app",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/liveoak-grant-generator",
+      "destination": "/work/liveoak-grant-generator",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/market-pulse-exchange",
+      "destination": "/work/market-pulse-exchange",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/muscle-mentor-ai-fix",
+      "destination": "/work/muscle-mentor-ai-fix",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/muscle-mentor-stripe",
+      "destination": "/work/muscle-mentor-stripe",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/numerates-website",
+      "destination": "/work/numerates-website",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/omega-forex-crm",
+      "destination": "/work/omega-forex-crm",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/omega-forex-trading",
+      "destination": "/work/omega-forex-trading",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/pygame-neat-bot",
+      "destination": "/work/pygame-neat-bot",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/red-flag-app",
+      "destination": "/work/red-flag-app",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/spotify-downloader",
+      "destination": "/work/spotify-downloader",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/spotify-recommender",
+      "destination": "/work/spotify-recommender",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/telegram-crm",
+      "destination": "/work/telegram-crm",
+      "permanent": true
+    },
+    {
+      "source": "/portfolios/world-clock-app",
+      "destination": "/work/world-clock-app",
+      "permanent": true
+    },
+    {
+      "source": "/resources/move-at-speed-of-insight",
+      "destination": "/notes/move-at-speed-of-insight",
+      "permanent": true
+    },
+    {
+      "source": "/resources/systems-over-chaos",
+      "destination": "/notes/systems-over-chaos",
+      "permanent": true
+    },
+    {
+      "source": "/resources/your-success-is-the-only-metric",
+      "destination": "/notes/your-success-is-the-only-metric",
+      "permanent": true
+    },
+    {
+      "source": "/resources/reliable-tech-over-trendy-tech",
+      "destination": "/notes/reliable-tech-over-trendy-tech",
+      "permanent": true
+    },
+    {
+      "source": "/resources/bridge-the-execution-gap",
+      "destination": "/notes/bridge-the-execution-gap",
+      "permanent": true
+    }
+  ]
+}

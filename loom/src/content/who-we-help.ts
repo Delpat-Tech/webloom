@@ -66,8 +66,8 @@ export const page: PageDoc = {
       type: 'links',
       heading: 'Find your way in',
       items: [
-        { label: 'Products', href: '/what-we-do/mvp-engine', note: 'For founders launching an MVP' },
-        { label: 'Systems', href: '/what-we-do/internal-os', note: 'For teams replacing spreadsheets' },
+        { label: 'Zero to Live', href: '/zero-to-live', note: 'For founders launching a product' },
+        { label: 'Command Centre', href: '/command-centre', note: 'For teams replacing spreadsheets' },
         { label: 'Partner with us', href: '/partner', note: 'For agencies and technical teams' },
         { label: 'Our work', href: '/work', note: 'Case studies, with the numbers' },
       ],

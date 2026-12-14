@@ -11,7 +11,7 @@ export interface Scene {
 }
 
 export const SCENES: Scene[] = [
-  { name: 'The tangle', line: 'Every idea starts|as a tangle.', sub: 'Delpat is two founders who build software for other founders.' },
+  { name: 'The tangle', line: 'Every idea starts|as a tangle.', sub: 'We untangle yours and build it: products, systems and automation, at a fixed price.' },
   { name: 'One thread', line: 'We pull it into|one thread.', sub: 'One scope. One fixed price. Agreed before any code.' },
   { name: 'Three ways', line: 'Three ways|we build.' },
   { name: 'The weave', line: 'Row by row.|A demo every week.' },
@@ -21,9 +21,9 @@ export const SCENES: Scene[] = [
 
 /** The three bands of the warp: one per service. */
 export const BANDS = [
-  { label: 'Products', href: '/what-we-do/mvp-engine' },
-  { label: 'Systems', href: '/what-we-do/internal-os' },
-  { label: 'Automation', href: '/what-we-do/automation-mvp' },
+  { label: 'Zero to Live', href: '/zero-to-live' },
+  { label: 'Command Centre', href: '/command-centre' },
+  { label: 'Hands-Free', href: '/hands-free' },
 ];
 
 /** How a project goes. Tags that appear on the cloth as the weave reaches them. */
