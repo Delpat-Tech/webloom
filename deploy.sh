@@ -38,15 +38,15 @@ commit_message="$commit_prefix $commit_number"
 echo "Committing and pushing to DEPLOY repo..."
 git add .
 
+# The build may leave nothing new to commit (the loom build writes no tracked files
+# unless content changed). Commits pulled from the DEV repo still have to be pushed.
 if git diff --cached --quiet; then
-  echo "No staged changes to commit. Skipping commit and push."
-  echo
-  echo "Done. Build passed and origin restored to original remote."
-  exit 0
+  echo "Nothing new to commit from the build."
+else
+  git commit -m "$commit_message"
 fi
 
-git commit -m "$commit_message"
 git push origin main
 
 echo
-echo "Done. Build passed and changes pushed with commit: $commit_message"
+echo "Done. Build passed and main pushed to the DEPLOY repo."
